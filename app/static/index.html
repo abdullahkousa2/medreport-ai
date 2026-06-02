@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MedReport AI — Understand your medical reports</title>
+  <link rel="stylesheet" href="/static/style.css?v=3" />
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,450;14..32,500;14..32,550;14..32,600;14..32,650;14..32,700;14..32,750;14..32,800&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- atmosphere -->
+<div class="atmosphere" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ── Header ────────────────────────────────────────────── -->
+<header class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">MedReport <b>AI</b></span>
+        <span class="brand-sub">Clinical document intelligence</span>
+      </div>
+    </div>
+
+    <div class="head-right">
+      <div class="model-pill">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/>
+        </svg>
+        Gemini 2.0 Flash
+      </div>
+      <div class="status" id="status">
+        <span class="status-dot"></span>
+        <span id="statusText">Ready</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ── Stage ─────────────────────────────────────────────── -->
+<main class="stage">
+
+  <!-- Sidebar -->
+  <aside class="card sidebar">
+    <p class="eyebrow">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Document
+    </p>
+
+    <!-- Drop zone -->
+    <div class="drop" id="dropZone">
+      <input type="file" id="fileInput" accept=".pdf" hidden/>
+      <div class="scanline"></div>
+      <div class="drop-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/>
+        </svg>
+      </div>
+      <p class="drop-title">Drop your report here</p>
+      <p class="drop-or">or <button class="linkbtn" id="browseBtn">browse files</button></p>
+      <span class="drop-meta">PDF &middot; up to 20 MB</span>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress" id="progress" style="display:none">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="progress-text" id="progressText">Reading PDF…</span>
+    </div>
+
+    <!-- File card -->
+    <div class="filecard" id="fileCard" style="display:none">
+      <div class="filecard-ic">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </div>
+      <div class="filecard-body">
+        <span class="filecard-name" id="fileName">—</span>
+        <span class="filecard-meta" id="fileMeta">—</span>
+      </div>
+      <div class="filecard-check">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+    </div>
+
+    <button class="swap" id="swapBtn" style="display:none">Upload a different PDF</button>
+
+    <!-- Suggestions -->
+    <p class="eyebrow">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Suggested
+    </p>
+    <div class="suggest">
+      <button class="chip" data-prompt>What are the key findings in this report?</button>
+      <button class="chip" data-prompt>What does the diagnosis mean in plain language?</button>
+      <button class="chip" data-prompt>Are any values outside the normal range?</button>
+      <button class="chip" data-prompt>Summarise the treatment recommendations.</button>
+    </div>
+  </aside>
+
+  <!-- Workspace -->
+  <section class="card workspace">
+    <div class="thread" id="thread">
+      <!-- Hero empty state -->
+      <div class="hero" id="hero">
+        <div class="hero-icon">
+          <span class="ping"></span>
+          <span class="ping"></span>
+          <span class="glyph">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+          </span>
+        </div>
+        <h1 class="hero-title">Understand your medical reports</h1>
+        <p class="hero-sub">Upload a PDF and ask anything in plain language. Every answer is grounded in your document, with the exact source passages cited.</p>
+
+        <div class="cap-grid">
+          <button class="cap" data-prompt="What are the key findings in this report?">
+            <span class="cap-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+            <span class="cap-tt">Summarise key findings</span>
+          </button>
+          <button class="cap" data-prompt="Are any values outside the normal range?">
+            <span class="cap-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+            <span class="cap-tt">Flag abnormal values</span>
+          </button>
+          <button class="cap" data-prompt="What does the diagnosis mean in plain language?">
+            <span class="cap-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+            <span class="cap-tt">Explain the diagnosis</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Composer -->
+    <div class="composer">
+      <div class="composer-bar">
+        <textarea id="input" class="composer-input" rows="1" disabled
+          placeholder="Upload a report to start asking questions…"></textarea>
+        <button class="send" id="sendBtn" disabled aria-label="Send">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+      <p class="fineprint">For informational purposes only &mdash; not a substitute for professional medical advice.</p>
+    </div>
+  </section>
+
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
