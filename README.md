@@ -1,3 +1,13 @@
+---
+title: MedReport AI
+emoji: 🏥
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 8000
+pinned: false
+---
+
 # MedReport AI 🏥
 
 > **Ask plain-language questions about any medical PDF — every answer is grounded in the document with exact source citations.**
