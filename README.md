@@ -21,6 +21,12 @@ pinned: false
 
 ---
 
+## Demo
+
+https://github.com/user-attachments/assets/46a0d357-66a7-42de-8bfd-9979f640f145
+
+---
+
 ## What it does
 
 Upload any medical PDF (discharge summaries, lab reports, referral letters) and ask questions in plain English. The app retrieves the most relevant passages from your document and uses **Llama 3.3-70B via Groq** to answer — never hallucinating beyond what the document says.
